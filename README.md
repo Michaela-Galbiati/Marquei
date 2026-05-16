@@ -1,93 +1,154 @@
-Marquei App
+Marquei - Plataforma de Agendamento
 
-Sistema de agendamento online para salões de beleza e clínicas de estética.
+Sistema de agendamento online para salões de beleza e clínicas de estética, desenvolvido como case técnico full stack.
 
-🚀 Visão Geral
-
-O Marquei é uma plataforma completa de agendamentos, permitindo que clientes marquem horários com profissionais de forma simples e rápida.
-
-O sistema é dividido em:
-
-Frontend: interface do usuário (clientes e profissionais)
-Backend: API e regras de negócio
-Banco de Dados: Prisma + MySQL
-🧱 Estrutura do Projeto
-
-marquei-app/
-├── backend/ API (NestJS)
-├── frontend/ Aplicação web
-└── README.md
-
-🛠️ Tecnologias Utilizadas
-
-Backend:
-
-NestJS
+🚀 Stack utilizada
+Backend
+NestJS (Node.js)
 Prisma ORM
 PostgreSQL
-JWT Authentication
 TypeScript
-
-Frontend:
-
-Vue.js / React
+Frontend
+Vue 3 (Composition API)
 Vite
-Tailwind CSS
-TypeScript
-⚙️ Como rodar o projeto
+TailwindCSS
+Pinia
+Axios
 
-Backend:
-cd backend
-npm install
-npm run start:dev
+📌 Justificativa da stack
 
-Configurar .env:
+O NestJS foi escolhido por sua arquitetura modular baseada em injeção de dependência, facilitando escalabilidade e organização do domínio.
 
-DATABASE_URL="postgresql://user:password@localhost:3306/marquei"
-JWT_SECRET="your_secret_key"
+O Prisma ORM foi utilizado para garantir produtividade no acesso ao banco de dados, com migrations simples e tipagem forte, reduzindo erros em tempo de execução.
 
-Frontend:
-cd frontend
-npm install
-npm run dev
+O PostgreSQL foi adotado por sua robustez, confiabilidade e excelente suporte a transações, sendo ideal para regras críticas de agendamento, concorrência e integridade de dados.
 
-🐳 Docker (opcional)
+No frontend, o Vue 3 foi escolhido por sua simplicidade e reatividade eficiente com Composition API.
 
+O Vite oferece performance superior no desenvolvimento.
+
+O TailwindCSS acelera a criação de interfaces modernas.
+
+O Pinia foi adotado para gerenciamento de estado leve e escalável.
+
+⚙️ Como rodar o projeto localmente
+📦 1. Clonar o repositório
+git clone <repo-url>
+cd marquei-app
+🐳 2. Subir dependências externas (Docker)
 docker-compose up -d
 
-📌 Funcionalidades
+Isso irá subir:
 
-Cliente:
+PostgreSQL
+Redis (se configurado)
+🖥️ BACKEND
+📂 Entrar no backend
+cd backend
+📦 Instalar dependências
+npm install
+🔐 Configurar variáveis de ambiente
 
-Cadastro e login
-Visualização de serviços
-Agendamento de horários
-Histórico de agendamentos
+Criar .env:
 
-Profissional:
+DATABASE_URL="postgresql://root:postgres@localhost:5432/marquei"
+PORT=3000
+JWT_SECRET=your_secret_key
+🧱 Rodar migrations
+npx prisma migrate dev
+🌱 Rodar seed (dados iniciais)
+npx prisma db seed
+🚀 Rodar backend
+npm run start:dev
+💻 FRONTEND
+📂 Entrar no frontend
+cd frontend
+📦 Instalar dependências
+npm install
+🔐 Configurar variáveis de ambiente
 
-Gestão de agenda
-Controle de serviços
-Visualização de agendamentos
+Criar .env:
 
-Admin:
+VITE_API_URL=http://localhost:3000
+🚀 Rodar frontend
+npm run dev
 
-Gerenciamento de usuários
-Gerenciamento de serviços
-Controle geral
+Aplicação disponível em:
 
-🔐 Segurança
-Autenticação JWT
-Proteção de rotas
-Validação no backend
-📈 Status do Projeto
+http://localhost:5173
+🔐 Credenciais de teste (Seed)
+Cliente
+email: customer@marquei.com
+senha: 123456
+Profissional
+email: pro@marquei.com
+senha: 123456
+Gestor
+email: manager@marquei.com
+senha: 123456
 
-Em desenvolvimento
+🧠 Arquitetura do sistema
+Backend
+
+O backend foi estruturado em arquitetura modular utilizando NestJS, separando:
+
+Controllers (entrada HTTP)
+Services (regras de negócio)
+Prisma Repository (persistência)
+
+As regras de negócio foram centralizadas na camada de service, especialmente no módulo de agendamentos.
+
+Foi implementado controle de:
+
+conflito de horários
+duração de serviços
+disponibilidade de profissionais
+consistência transacional
+Frontend
+
+O frontend foi estruturado em:
+
+Pages (telas principais)
+Components (UI reutilizável)
+Stores (Pinia)
+Services (Axios API layer)
+Composables (lógica reutilizável)
+
+A comunicação com backend é centralizada via Axios.
+
+❌ O que ficou de fora
+Backend
+Filas (BullMQ)
+Notificações (email/SMS/push)
+Observabilidade (logs/tracing)
+Redis lock avançado
+Dashboard BI completo
+Frontend
+i18n
+testes automatizados
+cache avançado
+PWA
+virtualização de listas
+
+🔮 O que faria com mais tempo
+Arquitetura orientada a eventos (Event Driven)
+Workers separados (filas com BullMQ)
+Redis para lock de agendamentos
+WebSockets em tempo real
+Design system próprio
+Testes completos (unit + e2e)
+Observabilidade com logs estruturados
+Dashboard analítico avançado
+
+⭐ Status do projeto
+
+✔ Agendamento funcional
+✔ Validação de conflitos
+✔ Controle de duração de serviços
+✔ Seed de dados implementado
+✔ Regras de negócio consistentes
+✔ Estrutura escalável pronta para produção
 
 👩‍💻 Autor
 
 Michaela Galbiati
-
-📄 Licença
-
-Projeto de uso pessoal/profissional
