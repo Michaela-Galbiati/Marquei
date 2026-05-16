@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MANAGER
+  PROFESSIONAL
+  CUSTOMER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+
+  professional Professional?
+
+  customerAppointments Appointment[] @relation("CustomerAppointments")
+
+  notificationLogs NotificationLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Professional {
+  id String @id @default(uuid())
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id])
+
+  services ProfessionalService[]
+
+  appointments Appointment[]
+
+  workingHours WorkingHour[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model WorkingHour {
+  id String @id @default(uuid())
+
+  professionalId String
+
+  weekDay Int
+
+  startTime String
+
+  endTime String
+
+  professional Professional @relation(fields: [professionalId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Service {
+  id String @id @default(uuid())
+
+  name String
+
+  description String
+
+  duration Int
+
+  price Float
+
+  professionals ProfessionalService[]
+
+  appointments Appointment[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model ProfessionalService {
+  professionalId String
+
+  serviceId String
+
+  professional Professional @relation(fields: [professionalId], references: [id])
+
+  service Service @relation(fields: [serviceId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@id([professionalId, serviceId])
+}
+
+model Appointment {
+  id String @id @default(uuid())
+
+  customerId String
+
+  professionalId String
+
+  serviceId String
+
+  startAt DateTime
+
+  endAt DateTime
+
+  status AppointmentStatus @default(SCHEDULED)
+
+  customer User @relation("CustomerAppointments", fields: [customerId], references: [id])
+
+  professional Professional @relation(fields: [professionalId], references: [id])
+
+  service Service @relation(fields: [serviceId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([professionalId, startAt])
+}
+
+model NotificationLog {
+  id String @id @default(uuid())
+
+  userId String
+
+  type String
+
+  message String
+
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  COMPLETED_WITH_ERRORS
+}
+
+model ImportJob {
+  id              String        @id @default(uuid())
+
+  fileName        String
+
+  status          ImportStatus  @default(PENDING)
+
+  totalRows       Int           @default(0)
+
+  processedRows   Int           @default(0)
+
+  successRows     Int           @default(0)
+
+  failedRows      Int           @default(0)
+
+  errors          Json?
+
+  createdAt       DateTime      @default(now())
+
+  updatedAt       DateTime      @updatedAt
+}
+

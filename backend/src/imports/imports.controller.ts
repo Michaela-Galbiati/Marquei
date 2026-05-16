@@ -1,0 +1,109 @@
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+  Res,
+} from '@nestjs/common';
+
+import type { Response } from 'express';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+
+import { diskStorage } from 'multer';
+
+import { Parser } from 'json2csv';
+
+import { ImportsService } from './imports.service';
+
+@Controller('imports')
+export class ImportsController {
+  constructor(private readonly importsService: ImportsService) {}
+
+  // =====================================================
+  // IMPORT CUSTOMERS CSV
+  // =====================================================
+  @Post('customers')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+
+        filename: (req, file, callback) => {
+          callback(null, `${Date.now()}-${file.originalname}`);
+        },
+      }),
+    }),
+  )
+  importCustomers(
+    @UploadedFile()
+    file: Express.Multer.File,
+  ) {
+    return this.importsService.importCustomers(file);
+  }
+
+  // =====================================================
+  // IMPORT APPOINTMENTS CSV
+  // =====================================================
+  @Post('appointments')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+
+        filename: (req, file, callback) => {
+          callback(null, `${Date.now()}-${file.originalname}`);
+        },
+      }),
+    }),
+  )
+  importAppointments(
+    @UploadedFile()
+    file: Express.Multer.File,
+  ) {
+    return this.importsService.importAppointments(file);
+  }
+
+  // =====================================================
+  // GET IMPORT STATUS
+  // =====================================================
+  @Get(':id')
+  getJob(@Param('id') id: string) {
+    return this.importsService.getJob(id);
+  }
+
+  // =====================================================
+  // LIST IMPORTS
+  // =====================================================
+  @Get()
+  getImports() {
+    return this.importsService.getJobs();
+  }
+
+  // =====================================================
+  // DOWNLOAD ERRORS CSV
+  // =====================================================
+  @Get(':id/errors')
+  async downloadErrors(
+    @Param('id') id: string,
+
+    @Res()
+    res: Response,
+  ) {
+    const job = await this.importsService.getJob(id);
+
+    const errors = (job.errors as any[]) || [];
+
+    const parser = new Parser();
+
+    const csv = parser.parse(errors);
+
+    res.header('Content-Type', 'text/csv');
+
+    res.attachment(`import-errors-${id}.csv`);
+
+    return res.send(csv);
+  }
+}
