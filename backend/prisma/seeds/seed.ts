@@ -4,7 +4,14 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await bcrypt.hash('123456', 10);
+  const localPassword = '123456';
+  if (process.env.NODE_ENV === 'production' &&
+      (!process.env.DEMO_MANAGER_PASSWORD || !process.env.DEMO_PROFESSIONAL_PASSWORD || !process.env.DEMO_CUSTOMER_PASSWORD)) {
+    throw new Error('Provide separate synthetic demo account passwords in production.');
+  }
+  const managerPassword = await bcrypt.hash(process.env.DEMO_MANAGER_PASSWORD || localPassword, 10);
+  const professionalPassword = await bcrypt.hash(process.env.DEMO_PROFESSIONAL_PASSWORD || localPassword, 10);
+  const customerPassword = await bcrypt.hash(process.env.DEMO_CUSTOMER_PASSWORD || localPassword, 10);
 
   // =========================
   // CLEAN DB
@@ -13,7 +20,7 @@ async function main() {
     throw new Error('Seed requires an empty demo database. No data was changed.');
   }
   await prisma.user.create({
-    data: { name: 'Gestora Demo', email: 'manager@marquei.com', password, role: Role.MANAGER },
+    data: { name: 'Gestora Demo', email: 'manager@marquei.com', password: managerPassword, role: Role.MANAGER },
   });
 
   // =========================
@@ -23,7 +30,7 @@ async function main() {
     data: {
       name: 'Customer',
       email: 'customer@marquei.com',
-      password,
+      password: customerPassword,
       role: Role.CUSTOMER,
     },
   });
@@ -32,7 +39,7 @@ async function main() {
     data: {
       name: 'Professional',
       email: 'pro@marquei.com',
-      password,
+      password: professionalPassword,
       role: Role.PROFESSIONAL,
     },
   });

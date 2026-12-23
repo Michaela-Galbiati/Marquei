@@ -13,7 +13,6 @@ import { WorkingHoursModule } from './working-hours/working-hours.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ImportsModule } from './imports/imports.module';
-import { RemindersModule } from './reminders/reminders.module';
 import { BullModule } from '@nestjs/bullmq';
 import { ProfessionalServicesModule } from './professional-services/professional-services.module';
 @Module({
@@ -31,8 +30,7 @@ import { ProfessionalServicesModule } from './professional-services/professional
     EventEmitterModule.forRoot(),
     NotificationsModule,
     ImportsModule,
-    RemindersModule,
-    BullModule.forRootAsync({
+    ...(process.env.REMINDERS_ENABLED === "false" ? [] : [BullModule.forRootAsync({
       useFactory: () => {
         const redis = new URL(process.env.REDIS_URL || 'redis://localhost:6379');
         return {
@@ -46,7 +44,7 @@ import { ProfessionalServicesModule } from './professional-services/professional
           },
         };
       },
-    }),
+    })]),
     ProfessionalServicesModule,
   ],
 })

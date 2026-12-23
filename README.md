@@ -94,6 +94,16 @@ Os testes unitários usam dependências simuladas. Para executar testes de integ
 
 O frontend está preparado para receber a URL do backend por `VITE_API_URL`. Um hosting estático como Vercel precisa de uma API publicada por HTTPS em outro serviço, além de PostgreSQL e Redis. BullMQ pressupõe um processo de worker em execução; suspensão de instâncias gratuitas pode atrasar lembretes. A configuração Docker é local e não representa uma pilha de produção.
 
+Para uma instância **demonstrativa** sem Redis, configure no backend:
+- `REMINDERS_ENABLED=false`: desativa somente a fila e o worker de lembretes; o fluxo de agenda e os registros de eventos no banco continuam disponíveis. Não representa entrega externa de notificações.
+- `DATABASE_URL`: conexão TLS do PostgreSQL dedicado à demonstração (conforme o provedor).
+- `JWT_SECRET`: segredo aleatório gerado para a instância.
+- `FRONTEND_ORIGIN`: origem HTTPS exata do frontend publicado, sem barra final.
+- `PORT`: porta injetada pelo provedor.
+- `NODE_ENV=production` e senhas distintas para `DEMO_MANAGER_PASSWORD`, `DEMO_PROFESSIONAL_PASSWORD` e `DEMO_CUSTOMER_PASSWORD` ao criar as contas iniciais privadas em banco vazio.
+
+Com as dependências de desenvolvimento instaladas durante o build, execute `npm ci && npm run prisma:generate && npm run build`; aplique `npx prisma migrate deploy` uma vez no banco dedicado e use `npm run start:prod` para iniciar a aplicação. O seed é uma operação explícita e não deve rodar a cada inicialização. No frontend, informe `VITE_API_URL` durante o build. Não publique uma URL antes de verificar autorização, fluxo completo, isolamento do banco e limites do plano gratuito.
+
 Antes de uma publicação pública: isolamento de dados fictícios, credenciais específicas da demonstração, limites de uso, verificação de fluxos completos em banco real, revisão de segurança, observabilidade e testes de concorrência. Também são melhorias futuras: suporte explícito a fuso horário (o cálculo de disponibilidade atual usa UTC), tratamento consistente de reagendamentos concorrentes e entrega de notificações externas.
 
 **Autoria:** Michaela Galbiati
