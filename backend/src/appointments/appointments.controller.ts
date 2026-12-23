@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
 import { FilterAppointmentsDto } from './dto/filter-appointments.dto';
 
+@UseGuards(JwtAuthGuard)
 @Controller('appointments')
 export class AppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
@@ -76,7 +77,7 @@ export class AppointmentsController {
       throw new BadRequestException('User not authenticated');
     }
 
-    return this.appointmentsService.updateStatus(id, body.status);
+    return this.appointmentsService.updateStatus(id, body.status, req.user.sub, req.user.role);
   }
 
   // =====================================================
@@ -116,7 +117,7 @@ export class AppointmentsController {
   }
 
   // =====================================================
-  // AVAILABILITY (PÚBLICO)
+  // AVAILABILITY (PROTEGIDO)
   // =====================================================
   @Get('availability')
   getAvailability(

@@ -1,5 +1,6 @@
 <template>
   <h1 class="text-2xl font-bold">Agendamentos</h1>
+  <button type="button" @click="create">Novo agendamento</button>
 </template>
 
 <script setup lang="ts">

@@ -4,17 +4,26 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await bcrypt.hash('123456', 10);
+  const localPassword = '123456';
+  const hostedPasswords = [process.env.DEMO_MANAGER_PASSWORD, process.env.DEMO_PROFESSIONAL_PASSWORD, process.env.DEMO_CUSTOMER_PASSWORD];
+  if ((process.env.NODE_ENV === 'production' || process.env.PUBLIC_DEMO_MODE === 'true') &&
+      (hostedPasswords.some((value) => !value || value.length < 12 || value === localPassword) ||
+       new Set(hostedPasswords).size !== hostedPasswords.length)) {
+    throw new Error('Provide separate synthetic demo account passwords (at least 12 characters each) in production.');
+  }
+  const managerPassword = await bcrypt.hash(process.env.DEMO_MANAGER_PASSWORD || localPassword, 10);
+  const professionalPassword = await bcrypt.hash(process.env.DEMO_PROFESSIONAL_PASSWORD || localPassword, 10);
+  const customerPassword = await bcrypt.hash(process.env.DEMO_CUSTOMER_PASSWORD || localPassword, 10);
 
   // =========================
   // CLEAN DB
   // =========================
-  await prisma.appointment.deleteMany();
-  await prisma.professionalService.deleteMany();
-  await prisma.workingHour.deleteMany();
-  await prisma.service.deleteMany();
-  await prisma.professional.deleteMany();
-  await prisma.user.deleteMany();
+  if (await prisma.user.count()) {
+    throw new Error('Seed requires an empty demo database. No data was changed.');
+  }
+  await prisma.user.create({
+    data: { name: 'Gestora Demo', email: 'manager@marquei.com', password: managerPassword, role: Role.MANAGER },
+  });
 
   // =========================
   // USERS
@@ -23,7 +32,7 @@ async function main() {
     data: {
       name: 'Customer',
       email: 'customer@marquei.com',
-      password,
+      password: customerPassword,
       role: Role.CUSTOMER,
     },
   });
@@ -32,7 +41,7 @@ async function main() {
     data: {
       name: 'Professional',
       email: 'pro@marquei.com',
-      password,
+      password: professionalPassword,
       role: Role.PROFESSIONAL,
     },
   });
@@ -102,7 +111,10 @@ async function main() {
   // =========================
   // APPOINTMENT BASE (QUINTA 14:00)
   // =========================
-  const start = new Date('2026-05-21T14:00:00.000Z'); // quinta fixa
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() + 7);
+  while (start.getUTCDay() === 0 || start.getUTCDay() === 6) start.setUTCDate(start.getUTCDate() + 1);
+  start.setUTCHours(14, 0, 0, 0);
   const end = new Date(start);
   end.setHours(end.getHours() + 1);
 
@@ -121,5 +133,5 @@ async function main() {
 }
 
 main()
-  .catch(console.error)
+  .catch((error) => { console.error(error); process.exitCode = 1; })
   .finally(() => prisma.$disconnect());

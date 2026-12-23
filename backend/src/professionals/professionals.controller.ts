@@ -1,3 +1,7 @@
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import {
   Body,
   Controller,
@@ -12,10 +16,13 @@ import { ProfessionalsService } from './professionals.service';
 import { CreateProfessionalDto } from './dto/create-professional.dto';
 import { UpdateProfessionalDto } from './dto/update-professional.dto';
 
+@UseGuards(JwtAuthGuard)
 @Controller('professionals')
 export class ProfessionalsController {
   constructor(private professionalsService: ProfessionalsService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MANAGER')
   @Post()
   create(
     @Body()
@@ -37,6 +44,8 @@ export class ProfessionalsController {
     return this.professionalsService.findOne(id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MANAGER')
   @Patch(':id')
   update(
     @Param('id')
@@ -47,6 +56,8 @@ export class ProfessionalsController {
     return this.professionalsService.update(id, body);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MANAGER')
   @Delete(':id')
   remove(
     @Param('id')
@@ -59,6 +70,8 @@ export class ProfessionalsController {
   // ADD SERVICE
   // ======================
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MANAGER')
   @Post(':id/services')
   addService(
     @Param('id') professionalId: string,

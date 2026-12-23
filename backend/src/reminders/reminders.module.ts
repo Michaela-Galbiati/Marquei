@@ -1,17 +1,28 @@
-import { Module } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { PrismaModule } from '../prisma/prisma.module';
 import { RemindersService } from './reminders.service';
 import { RemindersProcessor } from './reminders.processor';
 
-@Module({
-  imports: [
-    PrismaModule,
-    BullModule.registerQueue({
-      name: 'reminders',
-    }),
-  ],
-  providers: [RemindersService, RemindersProcessor],
-  exports: [RemindersService],
-})
-export class RemindersModule {}
+@Module({})
+export class RemindersModule {
+  static register(): DynamicModule {
+    if (process.env.REMINDERS_ENABLED === 'false') {
+      return {
+        module: RemindersModule,
+        providers: [{
+          provide: RemindersService,
+          useValue: { scheduleReminder: async () => undefined },
+        }],
+        exports: [RemindersService],
+      };
+    }
+
+    return {
+      module: RemindersModule,
+      imports: [PrismaModule, BullModule.registerQueue({ name: 'reminders' })],
+      providers: [RemindersService, RemindersProcessor],
+      exports: [RemindersService],
+    };
+  }
+}

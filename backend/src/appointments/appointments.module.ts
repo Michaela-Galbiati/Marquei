@@ -12,7 +12,7 @@ import { AppointmentsController } from './appointments.controller';
     PrismaModule,
     EventEmitterModule,
     NotificationsModule,
-    RemindersModule,
+    RemindersModule.register(),
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService],

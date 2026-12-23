@@ -7,6 +7,11 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+  if (process.env.PUBLIC_DEMO_MODE === 'true' &&
+      (!process.env.FRONTEND_ORIGIN || !process.env.FRONTEND_ORIGIN.startsWith('https://'))) {
+    throw new Error('Public demo requires an explicit HTTPS FRONTEND_ORIGIN');
+  }
   const app = await NestFactory.create(AppModule);
 
   // =========================================
@@ -37,13 +42,14 @@ async function bootstrap() {
   // =========================================
   // CORS
   // =========================================
-  app.enableCors();
+  app.enableCors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" });
 
-  await app.listen(3000);
+  const port = Number(process.env.PORT || 3000);
+  await app.listen(port);
 
-  console.log(`Application running on: http://localhost:3000`);
+  console.log(`Application running on: http://localhost:${port}`);
 
-  console.log(`Swagger running on: http://localhost:3000/docs`);
+  console.log(`Swagger running on: http://localhost:${port}/docs`);
 }
 
 bootstrap();

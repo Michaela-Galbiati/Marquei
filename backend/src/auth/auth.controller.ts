@@ -1,5 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards, ForbiddenException } from '@nestjs/common';
 
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './roles.decorator';
 import { AuthService } from './auth.service';
 
 import { LoginDto } from './dto/login.dto';
@@ -12,6 +15,16 @@ export class AuthController {
 
   @Post('register')
   register(@Body() body: RegisterDto) {
+    if (process.env.PUBLIC_DEMO_MODE === "true") throw new ForbiddenException("Account creation is disabled in the public demo");
+    if (body.role === 'MANAGER') throw new ForbiddenException('Use the management panel');
+    return this.authService.register(body);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MANAGER')
+  @Post('users')
+  createUser(@Body() body: RegisterDto) {
+    if (process.env.PUBLIC_DEMO_MODE === "true") throw new ForbiddenException("Account creation is disabled in the public demo");
     return this.authService.register(body);
   }
 

@@ -21,7 +21,9 @@ export class RemindersService {
     await this.remindersQueue.add(
       'send-reminder',
       {
-        userId: appointment.customerId,
+        appointmentId: appointment.id,
+        target: "customer",
+        startAt: appointmentTime.toISOString(),
         message: `Lembrete: consulta amanhã às ${appointment.startAt}`,
       },
       {
@@ -32,7 +34,9 @@ export class RemindersService {
     await this.remindersQueue.add(
       'send-reminder',
       {
-        userId: appointment.professionalId,
+        appointmentId: appointment.id,
+        target: "professional",
+        startAt: appointmentTime.toISOString(),
         message: `Lembrete: consulta amanhã às ${appointment.startAt}`,
       },
       {

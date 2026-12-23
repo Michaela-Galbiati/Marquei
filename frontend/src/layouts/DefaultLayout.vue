@@ -4,7 +4,7 @@
     <!-- HEADER -->
     <header class="bg-white border-b border-slate-200 shadow-sm">
 
-      <div class="w-full px-8 h-16 flex items-center justify-between">
+      <div class="w-full px-4 sm:px-8 h-16 flex items-center justify-between">
 
         <!-- LOGO -->
         <div class="flex items-center gap-3">
@@ -40,12 +40,12 @@
   <!-- DIVISÓRIA -->
   <div class="h-8 w-px bg-slate-300"></div>
 
-  <!-- Logout -->
+  <!-- Sair -->
   <button
     @click="logout"
     class="bg-red-50 text-red-600 border border-red-100 px-4 py-2 rounded-xl hover:bg-red-100 transition"
   >
-    Logout
+    Sair
   </button>
 
 </div>
@@ -55,7 +55,7 @@
     </header>
 
     <!-- PAGE -->
-    <main class="w-full p-8">
+    <main class="w-full p-4 sm:p-8">
       <router-view />
     </main>
 
@@ -75,6 +75,6 @@ function logout() {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
 
-  router.push('/login')
+  router.push('/')
 }
 </script>
