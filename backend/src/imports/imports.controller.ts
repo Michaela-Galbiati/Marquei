@@ -18,10 +18,24 @@ import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { diskStorage } from 'multer';
+import { mkdir } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 import { Parser } from 'json2csv';
 
 import { ImportsService } from './imports.service';
+
+// Multer creates string destinations during module import. Resolve the
+// destination only when an authorized upload occurs, never on server startup.
+const uploadStorage = () => diskStorage({
+  destination: (_req, _file, callback) => {
+    const destination = process.env.VERCEL ? tmpdir() : './uploads';
+    mkdir(destination, { recursive: true }, (error) => callback(error, destination));
+  },
+  filename: (_req, file, callback) => {
+    callback(null, `${Date.now()}-${file.originalname}`);
+  },
+});
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('MANAGER')
@@ -36,13 +50,7 @@ export class ImportsController {
   @Post('customers')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-
-        filename: (req, file, callback) => {
-          callback(null, `${Date.now()}-${file.originalname}`);
-        },
-      }),
+      storage: uploadStorage(),
     }),
   )
   importCustomers(
@@ -59,13 +67,7 @@ export class ImportsController {
   @Post('appointments')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-
-        filename: (req, file, callback) => {
-          callback(null, `${Date.now()}-${file.originalname}`);
-        },
-      }),
+      storage: uploadStorage(),
     }),
   )
   importAppointments(
