@@ -42,6 +42,19 @@ jobs:
       - run: npx prisma migrate deploy
       - run: npm run seed
       - run: npm run test:e2e -- --runInBand
+      - name: Probe production entry point without Redis
+        env:
+          REMINDERS_ENABLED: 'false'
+        run: |
+          npm run start:prod > /tmp/marquei-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/ | grep -q 'Marquei API'; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/marquei-api.log
+          exit 1
   frontend:
     runs-on: ubuntu-latest
     defaults:
