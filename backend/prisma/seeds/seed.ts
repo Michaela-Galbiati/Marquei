@@ -5,9 +5,11 @@ const prisma = new PrismaClient();
 
 async function main() {
   const localPassword = '123456';
-  if (process.env.NODE_ENV === 'production' &&
-      (!process.env.DEMO_MANAGER_PASSWORD || !process.env.DEMO_PROFESSIONAL_PASSWORD || !process.env.DEMO_CUSTOMER_PASSWORD)) {
-    throw new Error('Provide separate synthetic demo account passwords in production.');
+  const hostedPasswords = [process.env.DEMO_MANAGER_PASSWORD, process.env.DEMO_PROFESSIONAL_PASSWORD, process.env.DEMO_CUSTOMER_PASSWORD];
+  if ((process.env.NODE_ENV === 'production' || process.env.PUBLIC_DEMO_MODE === 'true') &&
+      (hostedPasswords.some((value) => !value || value.length < 12 || value === localPassword) ||
+       new Set(hostedPasswords).size !== hostedPasswords.length)) {
+    throw new Error('Provide separate synthetic demo account passwords (at least 12 characters each) in production.');
   }
   const managerPassword = await bcrypt.hash(process.env.DEMO_MANAGER_PASSWORD || localPassword, 10);
   const professionalPassword = await bcrypt.hash(process.env.DEMO_PROFESSIONAL_PASSWORD || localPassword, 10);

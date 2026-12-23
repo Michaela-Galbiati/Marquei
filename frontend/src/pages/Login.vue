@@ -28,7 +28,8 @@
         <button :disabled="loading" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-blue-700">
           {{ loading ? 'Entrando…' : 'Entrar' }}
         </button>
-        <p class="text-center text-sm mt-6 text-slate-600">Não tem conta? <router-link to="/register" class="text-blue-700 font-semibold underline">Criar conta</router-link></p>
+        <p v-if="!publicDemo" class="text-center text-sm mt-6 text-slate-600">Não tem conta? <router-link to="/register" class="text-blue-700 font-semibold underline">Criar conta</router-link></p>
+      <p v-if="publicDemo" class="text-sm text-slate-600 mt-6">Demonstração com contas fictícias; não informe dados reais.</p>
       </form>
     </section>
   </main>
@@ -39,6 +40,7 @@ import { api } from '../services/api'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true"
 const features = ['Agenda de clientes', 'Gestão de horários', 'Painel de gestão']
 const email = ref('')
 const password = ref('')

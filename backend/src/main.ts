@@ -8,6 +8,10 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+  if (process.env.PUBLIC_DEMO_MODE === 'true' &&
+      (!process.env.FRONTEND_ORIGIN || !process.env.FRONTEND_ORIGIN.startsWith('https://'))) {
+    throw new Error('Public demo requires an explicit HTTPS FRONTEND_ORIGIN');
+  }
   const app = await NestFactory.create(AppModule);
 
   // =========================================

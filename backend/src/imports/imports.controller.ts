@@ -1,3 +1,4 @@
+import { PublicDemoWriteGuard } from '../auth/guards/public-demo-write.guard';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -31,6 +32,7 @@ export class ImportsController {
   // =====================================================
   // IMPORT CUSTOMERS CSV
   // =====================================================
+  @UseGuards(PublicDemoWriteGuard)
   @Post('customers')
   @UseInterceptors(
     FileInterceptor('file', {
@@ -53,6 +55,7 @@ export class ImportsController {
   // =====================================================
   // IMPORT APPOINTMENTS CSV
   // =====================================================
+  @UseGuards(PublicDemoWriteGuard)
   @Post('appointments')
   @UseInterceptors(
     FileInterceptor('file', {

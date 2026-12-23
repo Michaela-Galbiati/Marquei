@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|favicon.svg|icons.svg).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/customer/:path*", "destination": "/index.html" },
+    { "source": "/professional/:path*", "destination": "/index.html" },
+    { "source": "/manager/:path*", "destination": "/index.html" }
+  ]
 }

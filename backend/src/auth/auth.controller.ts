@@ -15,6 +15,7 @@ export class AuthController {
 
   @Post('register')
   register(@Body() body: RegisterDto) {
+    if (process.env.PUBLIC_DEMO_MODE === "true") throw new ForbiddenException("Account creation is disabled in the public demo");
     if (body.role === 'MANAGER') throw new ForbiddenException('Use the management panel');
     return this.authService.register(body);
   }
@@ -23,6 +24,7 @@ export class AuthController {
   @Roles('MANAGER')
   @Post('users')
   createUser(@Body() body: RegisterDto) {
+    if (process.env.PUBLIC_DEMO_MODE === "true") throw new ForbiddenException("Account creation is disabled in the public demo");
     return this.authService.register(body);
   }
 

@@ -75,6 +75,8 @@ router.beforeEach((to) => {
   const isLogged = !!auth.token
   const role = auth.user?.role
 
+  if (to.path === '/register' && import.meta.env.VITE_PUBLIC_DEMO_MODE === 'true') return '/'
+
   // public
   if (to.path === '/' || to.path === '/register') {
     return true

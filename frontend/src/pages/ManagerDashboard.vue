@@ -10,6 +10,7 @@
 
     <p class="text-slate-500">
       Administração do sistema Marquei
+      <span v-if="publicDemo" class="block text-sm mt-1">Demonstração: cadastro de contas e importações desativados.</span>
     </p>
   </div>
 
@@ -17,6 +18,7 @@
   <div class="flex gap-3">
 
     <button
+      v-if="!publicDemo"
       @click="showImportsModal = true"
       class="bg-white border border-slate-200 px-5 py-3 rounded-2xl shadow-sm hover:bg-slate-50 transition"
     >
@@ -36,7 +38,7 @@
     <div class="grid xl:grid-cols-2 gap-6">
 
       <!-- USER -->
-      <div class="card">
+      <div v-if="!publicDemo" class="card">
 
         <div class="mb-5">
           <h2 class="title">
@@ -500,7 +502,7 @@
     </div>
 
     <!-- IMPORTAÇÃO -->
-    <div class="card mt-6">
+    <div v-if="!publicDemo" class="card mt-6">
 
       <h2 class="title">
         Importação de Planilha
@@ -878,6 +880,7 @@ import { api } from '../services/api'
 import { useToastStore } from '../stores/toast'
 
 const toast = useToastStore()
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true"
 const showImportsModal = ref(false)
 const imports = ref([])
 const file = ref(null)

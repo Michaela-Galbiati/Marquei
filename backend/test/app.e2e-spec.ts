@@ -18,6 +18,12 @@ describe('Marquei API (e2e, seeded demo database)', () => {
 
   it('serves the health endpoint', () => request(app.getHttpServer()).get('/').expect(200).expect('Marquei API'));
 
+  it('requires authentication for catalogue and agenda data', async () => {
+    await request(app.getHttpServer()).get('/services').expect(401);
+    await request(app.getHttpServer()).get('/professionals').expect(401);
+    await request(app.getHttpServer()).get('/appointments/availability').expect(401);
+  });
+
   it('authenticates the demo customer and returns their own agenda', async () => {
     const login = await request(app.getHttpServer()).post('/auth/login').send({
       email: 'customer@marquei.com', password: '123456',
@@ -37,6 +43,27 @@ describe('Marquei API (e2e, seeded demo database)', () => {
     expect(login.body.user.role).toBe('MANAGER');
     await request(app.getHttpServer()).get('/dashboard/manager')
       .set('Authorization', 'Bearer ' + login.body.access_token).expect(200);
+  });
+
+  it('disables account creation and file uploads in hosted demo mode', async () => {
+    const previous = process.env.PUBLIC_DEMO_MODE;
+    process.env.PUBLIC_DEMO_MODE = 'true';
+    try {
+      const login = await request(app.getHttpServer()).post('/auth/login').send({
+        email: 'manager@marquei.com', password: '123456',
+      }).expect(201);
+      await request(app.getHttpServer()).post('/auth/users')
+        .set('Authorization', 'Bearer ' + login.body.access_token)
+        .send({ name: 'Fictício', email: 'fiction@example.test', password: 'demo-only', role: 'CUSTOMER' })
+        .expect(403);
+      await request(app.getHttpServer()).post('/imports/customers')
+        .set('Authorization', 'Bearer ' + login.body.access_token)
+        .attach('file', Buffer.from('name,email\nFictício,fiction@example.test'), 'demo.csv')
+        .expect(403);
+    } finally {
+      if (previous === undefined) delete process.env.PUBLIC_DEMO_MODE;
+      else process.env.PUBLIC_DEMO_MODE = previous;
+    }
   });
 
   afterAll(async () => { if (app) await app.close(); });

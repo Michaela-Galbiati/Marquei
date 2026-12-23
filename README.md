@@ -95,15 +95,22 @@ Os testes unitários usam dependências simuladas. Para executar testes de integ
 O frontend está preparado para receber a URL do backend por `VITE_API_URL`. Um hosting estático como Vercel precisa de uma API publicada por HTTPS em outro serviço, além de PostgreSQL e Redis. BullMQ pressupõe um processo de worker em execução; suspensão de instâncias gratuitas pode atrasar lembretes. A configuração Docker é local e não representa uma pilha de produção.
 
 Para uma instância **demonstrativa** sem Redis, configure no backend:
+- `PUBLIC_DEMO_MODE=true`: bloqueia cadastro de novas contas e envio de arquivos no servidor. O catálogo e a agenda requerem autenticação. Use somente contas fictícias privadas.
 - `REMINDERS_ENABLED=false`: desativa somente a fila e o worker de lembretes; o fluxo de agenda e os registros de eventos no banco continuam disponíveis. Não representa entrega externa de notificações.
 - `DATABASE_URL`: conexão TLS do PostgreSQL dedicado à demonstração (conforme o provedor).
 - `JWT_SECRET`: segredo aleatório gerado para a instância.
 - `FRONTEND_ORIGIN`: origem HTTPS exata do frontend publicado, sem barra final.
 - `PORT`: porta injetada pelo provedor.
-- `NODE_ENV=production` e senhas distintas para `DEMO_MANAGER_PASSWORD`, `DEMO_PROFESSIONAL_PASSWORD` e `DEMO_CUSTOMER_PASSWORD` ao criar as contas iniciais privadas em banco vazio.
+- `NODE_ENV=production` e senhas distintas, de pelo menos 12 caracteres, para `DEMO_MANAGER_PASSWORD`, `DEMO_PROFESSIONAL_PASSWORD` e `DEMO_CUSTOMER_PASSWORD` ao criar as contas iniciais privadas em banco vazio.
 
-Com as dependências de desenvolvimento instaladas durante o build, execute `npm ci && npm run prisma:generate && npm run build`; aplique `npx prisma migrate deploy` uma vez no banco dedicado e use `npm run start:prod` para iniciar a aplicação. O seed é uma operação explícita e não deve rodar a cada inicialização. No frontend, informe `VITE_API_URL` durante o build. Não publique uma URL antes de verificar autorização, fluxo completo, isolamento do banco e limites do plano gratuito.
+Com as dependências de desenvolvimento instaladas durante o build, execute `npm ci && npm run prisma:generate && npm run build`; aplique `npx prisma migrate deploy` uma vez no banco dedicado e use `npm run start:prod` para iniciar a aplicação. O seed é uma operação explícita e não deve rodar a cada inicialização. No frontend, informe `VITE_API_URL` e `VITE_PUBLIC_DEMO_MODE=true` durante o build. Não exponha as senhas dos gestores nas páginas ou no repositório. Não publique uma URL antes de verificar autorização, fluxo completo, isolamento do banco e limites do plano gratuito.
 
 Antes de uma publicação pública: isolamento de dados fictícios, credenciais específicas da demonstração, limites de uso, verificação de fluxos completos em banco real, revisão de segurança, observabilidade e testes de concorrência. Também são melhorias futuras: suporte explícito a fuso horário (o cálculo de disponibilidade atual usa UTC), tratamento consistente de reagendamentos concorrentes e entrega de notificações externas.
+
+### Alternativa Vercel + PostgreSQL gerenciado
+
+Crie dois projetos Vercel separados no mesmo repositório, com os diretórios raiz `frontend` (Vite) e `backend` (NestJS). O frontend tem rewrites das rotas internas no `vercel.json`; o backend usa o ponto de entrada `src/main.ts`. A instalação do backend gera o cliente Prisma no postinstall.
+
+Use um PostgreSQL dedicado à demonstração (por exemplo, Neon), com TLS e conexão agrupada conforme a documentação do provedor. Migre e semeie explicitamente o banco por um ambiente autorizado, usando somente as credenciais fictícias privadas. Configure `PUBLIC_DEMO_MODE=true`, `REMINDERS_ENABLED=false` e as demais variáveis no projeto backend. Configure o modo demo e a URL da API no projeto frontend. Nenhum worker permanente é executado neste modo serverless; a entrega de lembretes não faz parte da demonstração hospedada. Valide as rotas e o login antes de divulgar as URLs. Esta alternativa depende de limites e condições dos planos dos serviços e não é garantia de custo zero ou disponibilidade permanente.
 
 **Autoria:** Michaela Galbiati
