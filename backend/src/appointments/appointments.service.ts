@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -12,6 +13,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { RemindersService } from '../reminders/reminders.service';
 @Injectable()
 export class AppointmentsService {
+  private readonly logger = new Logger(AppointmentsService.name);
   constructor(
     private prisma: PrismaService,
     private eventEmitter: EventEmitter2,
@@ -28,7 +30,7 @@ export class AppointmentsService {
     serviceId: string;
     startAt: Date;
   }) {
-    return this.prisma.$transaction(
+    const appointment = await this.prisma.$transaction(
       async (tx) => {
         // =========================================
         // SERVICE
@@ -65,6 +67,7 @@ export class AppointmentsService {
         const startAt = new Date(data.startAt);
 
         startAt.setUTCSeconds(0, 0);
+        if (startAt <= new Date()) throw new BadRequestException("Appointment must be in the future");
 
         const endAt = new Date(startAt);
 
@@ -139,8 +142,6 @@ export class AppointmentsService {
           },
         });
 
-        this.eventEmitter.emit('appointment.created', appointment);
-        this.remindersService.scheduleReminder(appointment);
         return appointment;
       },
 
@@ -148,6 +149,11 @@ export class AppointmentsService {
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       },
     );
+    this.eventEmitter.emit('appointment.created', appointment);
+    void this.remindersService.scheduleReminder(appointment).catch(() =>
+      this.logger.warn('Could not enqueue appointment reminder'),
+    );
+    return appointment;
   }
 
   // =====================================================
@@ -168,13 +174,14 @@ export class AppointmentsService {
       endDate?: string;
     },
   ) {
-    const where: any = {};
+    const where: Prisma.AppointmentWhereInput = {};
+    const scope: Prisma.AppointmentWhereInput = {};
 
     // =========================================
     // ROLE FILTER
     // =========================================
     if (role === Role.CUSTOMER) {
-      where.customerId = userId;
+      scope.customerId = userId;
     }
 
     if (role === Role.PROFESSIONAL) {
@@ -184,9 +191,8 @@ export class AppointmentsService {
         },
       });
 
-      if (professional) {
-        where.professionalId = professional.id;
-      }
+      if (!professional) return [];
+      scope.professionalId = professional.id;
     }
 
     // =========================================
@@ -212,29 +218,24 @@ export class AppointmentsService {
     // DATE RANGE
     // =========================================
     if (filters.startDate || filters.endDate) {
-      where.startAt = {};
-    }
-
-    if (filters.startDate) {
-      where.startAt.gte = new Date(filters.startDate);
-    }
-
-    if (filters.endDate) {
-      where.startAt.lte = new Date(filters.endDate);
+      where.startAt = {
+        ...(filters.startDate ? { gte: new Date(filters.startDate) } : {}),
+        ...(filters.endDate ? { lte: new Date(filters.endDate) } : {}),
+      };
     }
 
     // =========================================
     // QUERY
     // =========================================
     return this.prisma.appointment.findMany({
-      where,
+      where: { AND: [scope, where] },
 
       include: {
-        customer: true,
+        customer: { select: { id: true, name: true } },
 
         professional: {
           include: {
-            user: true,
+            user: { select: { id: true, name: true } },
           },
         },
 
@@ -249,7 +250,7 @@ export class AppointmentsService {
   // =====================================================
   // UPDATE STATUS
   // =====================================================
-  async updateStatus(id: string, status: AppointmentStatus) {
+  async updateStatus(id: string, status: AppointmentStatus, userId: string, role: Role) {
     const allowed: AppointmentStatus[] = [
       AppointmentStatus.COMPLETED,
       AppointmentStatus.NO_SHOW,
@@ -260,8 +261,14 @@ export class AppointmentsService {
       throw new BadRequestException('Invalid appointment status');
     }
 
-    const appointment = await this.prisma.appointment.findUnique({
-      where: { id },
+    if (role !== Role.MANAGER && role !== Role.PROFESSIONAL) {
+      throw new NotFoundException('Appointment not found');
+    }
+    const appointment = await this.prisma.appointment.findFirst({
+      where: {
+        id,
+        ...(role === Role.PROFESSIONAL ? { professional: { userId } } : {}),
+      },
     });
 
     if (!appointment) {
@@ -412,7 +419,7 @@ export class AppointmentsService {
           appointment.startAt < slotEnd && appointment.endAt > slotStart,
       );
 
-      if (!conflict) {
+      if (!conflict && slotStart > new Date()) {
         slots.push(
           `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
         );
@@ -461,6 +468,7 @@ export class AppointmentsService {
     // NORMALIZATION
     // =========================================
     startAt.setUTCSeconds(0, 0);
+    if (startAt <= new Date()) throw new BadRequestException("Appointment must be in the future");
 
     const endAt = new Date(startAt);
 
@@ -540,11 +548,11 @@ export class AppointmentsService {
       },
 
       include: {
-        customer: true,
+        customer: { select: { id: true, name: true } },
 
         professional: {
           include: {
-            user: true,
+            user: { select: { id: true, name: true } },
           },
         },
 

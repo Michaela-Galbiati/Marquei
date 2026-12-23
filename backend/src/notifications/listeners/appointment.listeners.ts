@@ -1,9 +1,15 @@
+import { PrismaService } from '../../prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { NotificationsService } from '../notifications.service';
 @Injectable()
 export class AppointmentListeners {
-  constructor(private notifications: NotificationsService) {}
+  constructor(private notifications: NotificationsService, private prisma: PrismaService) {}
+
+  private async professionalUserId(professionalId: string): Promise<string> {
+    const professional = await this.prisma.professional.findUniqueOrThrow({ where: { id: professionalId }, select: { userId: true } });
+    return professional.userId;
+  }
 
   @OnEvent('appointment.created')
   async created(appointment: any) {
@@ -14,7 +20,7 @@ export class AppointmentListeners {
     });
 
     await this.notifications.send({
-      userId: appointment.professionalId,
+      userId: await this.professionalUserId(appointment.professionalId),
       type: 'APPOINTMENT_CREATED',
       message: 'New appointment scheduled',
     });
@@ -29,7 +35,7 @@ export class AppointmentListeners {
     });
 
     await this.notifications.send({
-      userId: appointment.professionalId,
+      userId: await this.professionalUserId(appointment.professionalId),
       type: 'APPOINTMENT_CANCELLED',
       message: 'Appointment cancelled',
     });
@@ -44,7 +50,7 @@ export class AppointmentListeners {
     });
 
     await this.notifications.send({
-      userId: appointment.professionalId,
+      userId: await this.professionalUserId(appointment.professionalId),
       type: 'APPOINTMENT_RESCHEDULED',
       message: 'Appointment rescheduled',
     });
@@ -59,7 +65,7 @@ export class AppointmentListeners {
     });
 
     await this.notifications.send({
-      userId: appointment.professionalId,
+      userId: await this.professionalUserId(appointment.professionalId),
       type: 'APPOINTMENT_COMPLETED',
       message: 'Appointment completed',
     });

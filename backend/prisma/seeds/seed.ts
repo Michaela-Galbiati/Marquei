@@ -9,12 +9,12 @@ async function main() {
   // =========================
   // CLEAN DB
   // =========================
-  await prisma.appointment.deleteMany();
-  await prisma.professionalService.deleteMany();
-  await prisma.workingHour.deleteMany();
-  await prisma.service.deleteMany();
-  await prisma.professional.deleteMany();
-  await prisma.user.deleteMany();
+  if (await prisma.user.count()) {
+    throw new Error('Seed requires an empty demo database. No data was changed.');
+  }
+  await prisma.user.create({
+    data: { name: 'Gestora Demo', email: 'manager@marquei.com', password, role: Role.MANAGER },
+  });
 
   // =========================
   // USERS
@@ -102,7 +102,10 @@ async function main() {
   // =========================
   // APPOINTMENT BASE (QUINTA 14:00)
   // =========================
-  const start = new Date('2026-05-21T14:00:00.000Z'); // quinta fixa
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() + 7);
+  while (start.getUTCDay() === 0 || start.getUTCDay() === 6) start.setUTCDate(start.getUTCDate() + 1);
+  start.setUTCHours(14, 0, 0, 0);
   const end = new Date(start);
   end.setHours(end.getHours() + 1);
 
@@ -121,5 +124,5 @@ async function main() {
 }
 
 main()
-  .catch(console.error)
+  .catch((error) => { console.error(error); process.exitCode = 1; })
   .finally(() => prisma.$disconnect());

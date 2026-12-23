@@ -1,9 +1,15 @@
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 
 import { ProfessionalServicesService } from './professional-services.service';
 
 import { CreateProfessionalServiceDto } from './dto/create-professional-service.dto';
 
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER')
 @Controller('professional-services')
 export class ProfessionalServicesController {
   constructor(

@@ -1,154 +1,99 @@
-Marquei - Plataforma de Agendamento
+# Marquei | Agenda digital para salões e clínicas de estética
 
-Sistema de agendamento online para salões de beleza e clínicas de estética, desenvolvido como case técnico full stack.
+**Case técnico full-stack de Michaela Galbiati.** O Marquei reúne agendamentos, catálogo de serviços e gestão operacional em uma aplicação web com três perfis de acesso.
 
-🚀 Stack utilizada
-Backend
-NestJS (Node.js)
-Prisma ORM
-PostgreSQL
-TypeScript
-Frontend
-Vue 3 (Composition API)
-Vite
-TailwindCSS
-Pinia
-Axios
+> Projeto demonstrativo, não destinado ao tratamento de dados reais ou à operação em produção. Use exclusivamente dados fictícios.
 
-📌 Justificativa da stack
+## O problema
 
-O NestJS foi escolhido por sua arquitetura modular baseada em injeção de dependência, facilitando escalabilidade e organização do domínio.
+Salões precisam conciliar disponibilidade de profissionais, duração de serviços e demandas de clientes. O objetivo do case é demonstrar uma aplicação que centraliza esse fluxo e aplica regras de negócio no backend, sem depender apenas da validação da interface.
 
-O Prisma ORM foi utilizado para garantir produtividade no acesso ao banco de dados, com migrations simples e tipagem forte, reduzindo erros em tempo de execução.
+| Perfil | Jornada |
+| --- | --- |
+| Cliente | Consultar serviços, profissionais e horários; agendar, cancelar ou remarcar |
+| Profissional | Consultar sua agenda e atualizar o status de atendimento |
+| Gestor | Acompanhar indicadores, organizar usuários, serviços, horários e importações CSV |
 
-O PostgreSQL foi adotado por sua robustez, confiabilidade e excelente suporte a transações, sendo ideal para regras críticas de agendamento, concorrência e integridade de dados.
+## Arquitetura
 
-No frontend, o Vue 3 foi escolhido por sua simplicidade e reatividade eficiente com Composition API.
+```mermaid
+flowchart LR
+  UI["Vue 3 · Vite · Pinia · Tailwind"] -->|REST / JWT| API["NestJS · Controllers"]
+  API --> S["Serviços de domínio"]
+  S --> ORM["Prisma"]
+  ORM --> DB[("PostgreSQL")]
+  S --> E["Eventos de agendamento"]
+  S --> Q["BullMQ"]
+  Q --> R[("Redis")]
+  R --> W["Worker de lembretes"]
+  W --> DB
+```
 
-O Vite oferece performance superior no desenvolvimento.
+- **Backend:** NestJS e TypeScript, autenticação JWT, Prisma ORM, PostgreSQL, Swagger, EventEmitter e BullMQ/Redis.
+- **Frontend:** Vue 3, Vite, Vue Router, Pinia, Axios e Tailwind CSS.
+- **Decisões técnicas:** separação por domínio; validação de DTOs; consultas de agenda limitadas por perfil; verificação de sobreposição de horários e transação serializável na criação. A fila inclui lembretes com atraso e o registro de notificações é local, sem envio externo de e-mail ou SMS.
 
-O TailwindCSS acelera a criação de interfaces modernas.
+## Executar localmente
 
-O Pinia foi adotado para gerenciamento de estado leve e escalável.
+Pré-requisitos: Node.js 22.12+ (ou Node 24), npm, Docker com Compose v2. Use um banco de dados novo, exclusivamente para demonstração.
 
-⚙️ Como rodar o projeto localmente
-📦 1. Clonar o repositório
-git clone <repo-url>
-cd marquei-app
-🐳 2. Subir dependências externas (Docker)
-docker-compose up -d
-
-Isso irá subir:
-
-PostgreSQL
-Redis (se configurado)
-🖥️ BACKEND
-📂 Entrar no backend
-cd backend
-📦 Instalar dependências
-npm install
-🔐 Configurar variáveis de ambiente
-
-Criar .env:
-
-DATABASE_URL="postgresql://root:postgres@localhost:5432/marquei"
-PORT=3000
-JWT_SECRET=your_secret_key
-🧱 Rodar migrations
-npx prisma migrate dev
-🌱 Rodar seed (dados iniciais)
-npx prisma db seed
-🚀 Rodar backend
+```bash
+git clone https://github.com/Michaela-Galbiati/Marquei.git
+cd Marquei/backend
+cp .env.example .env
+# Edite JWT_SECRET para um valor aleatório local.
+docker compose up -d --wait
+npm ci
+npm run prisma:generate
+npx prisma migrate deploy
+npm run seed
 npm run start:dev
-💻 FRONTEND
-📂 Entrar no frontend
-cd frontend
-📦 Instalar dependências
-npm install
-🔐 Configurar variáveis de ambiente
+```
 
-Criar .env:
+O seed exige um banco vazio; não apaga registros. As credenciais abaixo são fictícias e apenas para instâncias locais.
 
-VITE_API_URL=http://localhost:3000
-🚀 Rodar frontend
+Em outro terminal:
+
+```bash
+cd Marquei/frontend
+cp .env.example .env
+npm ci
 npm run dev
+```
 
-Aplicação disponível em:
+No Windows PowerShell, substitua `cp` por `Copy-Item`, se necessário.
 
-http://localhost:5173
-🔐 Credenciais de teste (Seed)
-Cliente
-email: customer@marquei.com
-senha: 123456
-Profissional
-email: pro@marquei.com
-senha: 123456
-Gestor
-email: manager@marquei.com
-senha: 123456
+- Aplicação: http://localhost:5173
+- API: http://localhost:3000
+- Swagger: http://localhost:3000/docs
 
-🧠 Arquitetura do sistema
-Backend
+### Contas de demonstração (locais)
 
-O backend foi estruturado em arquitetura modular utilizando NestJS, separando:
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Cliente | customer@marquei.com | 123456 |
+| Profissional | pro@marquei.com | 123456 |
+| Gestor | manager@marquei.com | 123456 |
 
-Controllers (entrada HTTP)
-Services (regras de negócio)
-Prisma Repository (persistência)
+Roteiro: entrar como cliente, selecionar o serviço e um horário futuro disponível de segunda a sexta, confirmar e consultar a agenda. A seguir, sair, entrar como profissional e conferir o atendimento. O painel do gestor demonstra a visão operacional e o gerenciamento de cadastro.
 
-As regras de negócio foram centralizadas na camada de service, especialmente no módulo de agendamentos.
+## Verificação
 
-Foi implementado controle de:
+```bash
+cd backend
+npm run build
+npm test -- --runInBand
 
-conflito de horários
-duração de serviços
-disponibilidade de profissionais
-consistência transacional
-Frontend
+cd ../frontend
+npm run build
+```
 
-O frontend foi estruturado em:
+Os testes unitários usam dependências simuladas. Para executar testes de integração reais, são necessários PostgreSQL e Redis ativos e um JWT_SECRET configurado. Não há alegação de cobertura integral.
 
-Pages (telas principais)
-Components (UI reutilizável)
-Stores (Pinia)
-Services (Axios API layer)
-Composables (lógica reutilizável)
+## Publicação e próximos passos
 
-A comunicação com backend é centralizada via Axios.
+O frontend está preparado para receber a URL do backend por `VITE_API_URL`. Um hosting estático como Vercel precisa de uma API publicada por HTTPS em outro serviço, além de PostgreSQL e Redis. BullMQ pressupõe um processo de worker em execução; suspensão de instâncias gratuitas pode atrasar lembretes. A configuração Docker é local e não representa uma pilha de produção.
 
-❌ O que ficou de fora
-Backend
-Filas (BullMQ)
-Notificações (email/SMS/push)
-Observabilidade (logs/tracing)
-Redis lock avançado
-Dashboard BI completo
-Frontend
-i18n
-testes automatizados
-cache avançado
-PWA
-virtualização de listas
+Antes de uma publicação pública: isolamento de dados fictícios, credenciais específicas da demonstração, limites de uso, verificação de fluxos completos em banco real, revisão de segurança, observabilidade e testes de concorrência. Também são melhorias futuras: suporte explícito a fuso horário (o cálculo de disponibilidade atual usa UTC), tratamento consistente de reagendamentos concorrentes e entrega de notificações externas.
 
-🔮 O que faria com mais tempo
-Arquitetura orientada a eventos (Event Driven)
-Workers separados (filas com BullMQ)
-Redis para lock de agendamentos
-WebSockets em tempo real
-Design system próprio
-Testes completos (unit + e2e)
-Observabilidade com logs estruturados
-Dashboard analítico avançado
-
-⭐ Status do projeto
-
-✔ Agendamento funcional
-✔ Validação de conflitos
-✔ Controle de duração de serviços
-✔ Seed de dados implementado
-✔ Regras de negócio consistentes
-✔ Estrutura escalável pronta para produção
-
-👩‍💻 Autor
-
-Michaela Galbiati
+**Autoria:** Michaela Galbiati

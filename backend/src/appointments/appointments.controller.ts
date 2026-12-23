@@ -76,7 +76,7 @@ export class AppointmentsController {
       throw new BadRequestException('User not authenticated');
     }
 
-    return this.appointmentsService.updateStatus(id, body.status);
+    return this.appointmentsService.updateStatus(id, body.status, req.user.sub, req.user.role);
   }
 
   // =====================================================

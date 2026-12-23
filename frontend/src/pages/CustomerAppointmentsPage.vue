@@ -65,6 +65,7 @@
     />
   </div>
 
+  <p class="text-xs text-slate-500">Horários em UTC (demonstração).</p>
   <!-- BUTTON -->
   <button
     @click="loadAvailability"
@@ -459,8 +460,8 @@ onMounted(async () => {
    FILTRO CORRETO
 ========================= */
 async function loadAvailability() {
-  if (!selectedDate.value) {
-    alert('Selecione data')
+  if (!selectedDate.value || !selectedService.value) {
+    toast.show('Selecione o serviço e a data', 'error')
     return
   }
 
@@ -508,7 +509,7 @@ async function confirmBooking() {
       customerId: auth.user.id,
       professionalId: modal.value.professional.id,
       serviceId: selectedService.value,
-      startAt: `${modal.value.date}T${modal.value.slot}:00`
+      startAt: `${modal.value.date}T${modal.value.slot}:00Z`
     })
 
     modal.value.open = false
@@ -556,9 +557,7 @@ function openReschedule(appointment) {
     open: true,
     appointmentId: appointment.id,
     date: appointment.startAt.split('T')[0],
-    time: new Date(appointment.startAt)
-      .toTimeString()
-      .slice(0, 5)
+    time: new Date(appointment.startAt).toISOString().slice(11, 16)
   }
 }
 
@@ -569,7 +568,7 @@ async function confirmReschedule() {
     await api.patch(
       `/appointments/${rescheduleModal.value.appointmentId}/reschedule`,
       {
-        startAt: `${rescheduleModal.value.date}T${rescheduleModal.value.time}:00`
+        startAt: `${rescheduleModal.value.date}T${rescheduleModal.value.time}:00Z`
       }
     )
 
@@ -591,7 +590,7 @@ async function confirmReschedule() {
    UTIL
 ========================= */
 function formatDate(date) {
-  return new Date(date).toLocaleString('pt-BR')
+  return new Date(date).toLocaleString('pt-BR', { timeZone: 'UTC' })
 }
 </script>
 

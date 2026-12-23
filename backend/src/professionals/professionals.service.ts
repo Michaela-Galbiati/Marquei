@@ -82,7 +82,7 @@ export class ProfessionalsService {
       },
 
       include: {
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
 
         services: {
           include: {
@@ -101,7 +101,7 @@ export class ProfessionalsService {
   async findAll() {
     return this.prisma.professional.findMany({
       include: {
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
 
         services: {
           include: {
@@ -128,7 +128,7 @@ export class ProfessionalsService {
       },
 
       include: {
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
 
         services: {
           include: {
@@ -185,7 +185,7 @@ export class ProfessionalsService {
       },
 
       include: {
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
 
         services: {
           include: {
@@ -248,7 +248,7 @@ export class ProfessionalsService {
         },
       },
       include: {
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
         services: {
           include: {
             service: true,

@@ -1,3 +1,7 @@
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import {
   Controller,
   Get,
@@ -18,6 +22,8 @@ import { Parser } from 'json2csv';
 
 import { ImportsService } from './imports.service';
 
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER')
 @Controller('imports')
 export class ImportsController {
   constructor(private readonly importsService: ImportsService) {}

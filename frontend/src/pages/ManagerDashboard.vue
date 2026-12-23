@@ -1069,7 +1069,7 @@ async function loadImports() {
 async function createUser() {
   try {
     await api.post(
-      '/auth/register',
+      '/auth/users',
       user.value
     )
 
