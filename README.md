@@ -14,6 +14,18 @@ Salões precisam conciliar disponibilidade de profissionais, duração de servi�
 | Profissional | Consultar sua agenda e atualizar o status de atendimento |
 | Gestor | Acompanhar indicadores, organizar usuários, serviços, horários e importações CSV |
 
+## Navegação e acompanhamento
+
+As três jornadas mantêm seus fluxos anteriores e têm novas telas de consulta, específicas para cada perfil:
+
+| Tela | Rota | Funcionalidades |
+| --- | --- | --- |
+| Meus horários (cliente) | `/customer/history` | Linha do tempo, pesquisa por profissional/serviço, próximos horários, histórico e filtro por status |
+| Calendário semanal (profissional) | `/professional/calendar` | Sete dias em UTC, navegação por semanas, atendimentos atribuídos ao próprio perfil, pesquisa e status |
+| Visão operacional (gestor) | `/manager/operations` | Indicadores de quantidade por status, distribuição por serviço e lista semanal filtrável |
+
+Essas telas são de consulta e usam exclusivamente o endpoint autenticado existente `GET /appointments`, cujo backend limita os dados por perfil. As consultas semanais enviam início e fim do período em UTC. Os totais são calculados sobre os resultados filtrados, não previsões nem histórico de alterações de status. Nenhuma nova API, migração ou credencial é necessária; agendamento, remarcação, cancelamento e alteração de status permanecem nas páginas anteriores. A atualização é explícita (não há polling ou coleta externa de dados).
+
 ## Arquitetura
 
 ```mermaid
@@ -86,7 +98,10 @@ npm test -- --runInBand
 
 cd ../frontend
 npm run build
+node --test tests/agenda.test.mjs
 ```
+
+O teste de navegador do frontend usa respostas de API interceptadas e exclusivamente sintéticas, sem conexão ao banco ou à demonstração hospedada: build com `VITE_API_URL=http://localhost:3000 VITE_PUBLIC_DEMO_MODE=true npm run build`, inicie `npm run preview -- --host localhost --port 4173`, instale Playwright para Python e Chromium (`pip install playwright; playwright install chromium`) e execute `python tests/browser_smoke.py` na pasta frontend.
 
 Os testes unitários usam dependências simuladas. Para executar testes de integração reais, são necessários PostgreSQL e Redis ativos e um JWT_SECRET configurado. Não há alegação de cobertura integral.
 

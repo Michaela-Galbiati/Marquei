@@ -88,10 +88,7 @@
         <!-- PHOTO -->
         <div class="flex items-center gap-3 mb-3">
 
-          <img
-            :src="p.photo || defaultPhoto"
-            class="w-12 h-12 rounded-full object-cover"
-          />
+          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-800 font-bold grid place-items-center" aria-hidden="true">{{ p.user.name?.charAt(0) || 'P' }}</div>
 
           <div>
             <p class="font-semibold text-gray-800">
@@ -433,8 +430,6 @@ const rescheduleModal = ref({
   time: ''
 })
 
-const defaultPhoto =
-  'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
 
 const selectedServiceName = computed(() => {
   return services.value.find(
@@ -538,7 +533,6 @@ async function loadMyAppointments() {
  const res = await api.get('/appointments')
   myAppointments.value = res.data
   showAppointmentsModal.value = true
-  console.log('APPOINTMENTS:', res.data)
 }
 
 /* =========================
