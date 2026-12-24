@@ -69,3 +69,18 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: node --test tests/agenda.test.mjs
+      - name: Build public-demo frontend for browser testing
+        env:
+          VITE_API_URL: http://localhost:3000
+          VITE_PUBLIC_DEMO_MODE: 'true'
+        run: npm run build
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Browser smoke (synthetic mocked API)
+        run: |
+          npm run preview -- --host localhost --port 4173 > /tmp/marquei-frontend.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do curl -fsS http://localhost:4173/ >/dev/null && break; sleep 1; done
+          python tests/browser_smoke.py

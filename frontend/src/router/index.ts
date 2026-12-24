@@ -18,6 +18,8 @@ const CustomerAppointments = () =>
 const ProfessionalDashboard = () =>
   import('../pages/ProfessionalDashboard.vue')
 
+const AgendaOverview = () => import('../pages/AgendaOverview.vue')
+
 // =========================
 // ROUTES
 // =========================
@@ -40,17 +42,35 @@ const routes = [
       {
         path: 'manager/dashboard',
         component: ManagerDashboard,
-        meta: { roles: ['MANAGER'] },
+        meta: { roles: ['MANAGER'], title: 'Painel de gestão' },
       },
       {
         path: 'customer/appointments',
         component: CustomerAppointments,
-        meta: { roles: ['CUSTOMER'] },
+        meta: { roles: ['CUSTOMER'], title: 'Agendamentos' },
       },
       {
         path: 'professional/dashboard',
         component: ProfessionalDashboard,
-        meta: { roles: ['PROFESSIONAL'] },
+        meta: { roles: ['PROFESSIONAL'], title: 'Minha agenda' },
+      },
+      {
+        path: 'customer/history',
+        component: AgendaOverview,
+        props: { mode: 'customer' },
+        meta: { roles: ['CUSTOMER'], title: 'Meus horários' },
+      },
+      {
+        path: 'professional/calendar',
+        component: AgendaOverview,
+        props: { mode: 'professional' },
+        meta: { roles: ['PROFESSIONAL'], title: 'Calendário semanal' },
+      },
+      {
+        path: 'manager/operations',
+        component: AgendaOverview,
+        props: { mode: 'manager' },
+        meta: { roles: ['MANAGER'], title: 'Visão operacional' },
       },
     ],
   },
@@ -102,6 +122,10 @@ router.beforeEach((to) => {
   }
 
   return true
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} | Marquei` : 'Marquei | Agenda digital'
 })
 
 export default router

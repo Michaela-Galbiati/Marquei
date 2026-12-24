@@ -64,15 +64,21 @@ A comunicação com o backend é feita via Axios centralizado em um service laye
 
 ❌ O que ficou de fora
 Internacionalização (i18n)
-Testes automatizados (unitários e E2E)
 Virtualização de listas grandes
 Sistema de cache avançado no frontend
 PWA (modo offline)
 
 🔮 O que faria com mais tempo
-Implementaria testes com Cypress + Vitest
 Melhoraria performance com lazy loading de rotas
 Adicionaria PWA para uso mobile offline
 Criaria design system próprio (component library)
 Melhoraria gerenciamento de estado com cache inteligente (TanStack Query)
 Implementaria WebSockets para atualizações em tempo real (dashboards e agendas)
+
+## Telas de consulta por perfil
+
+Além das jornadas originais, a navegação autenticada oferece histórico do cliente (`/customer/history`), calendário semanal do profissional (`/professional/calendar`) e visão operacional do gestor (`/manager/operations`). Todas consultam exclusivamente a API de agendamentos já existente e autorizada por perfil; o calendário e os indicadores usam UTC. Os filtros são locais e não alteram registros.
+
+## Testes
+
+`node --test tests/agenda.test.mjs` valida a lógica de calendário, pesquisa e agregação. `tests/browser_smoke.py` exercita os três perfis em Chromium usando respostas locais fictícias interceptadas; consulte o README principal para executar.
