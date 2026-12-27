@@ -42,7 +42,13 @@ async function bootstrap() {
   // =========================================
   // CORS
   // =========================================
-  app.enableCors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" });
+  // Keep the configured origin and permit the new, explicitly owned production alias.
+  const origins = [process.env.FRONTEND_ORIGIN || "http://localhost:5173"];
+  if (process.env.PUBLIC_DEMO_MODE === 'true' &&
+      process.env.FRONTEND_ORIGIN === 'https://marquei-demo.vercel.app') {
+    origins.push('https://marquei-dev.vercel.app');
+  }
+  app.enableCors({ origin: origins });
 
   const port = Number(process.env.PORT || 3000);
   await app.listen(port);
